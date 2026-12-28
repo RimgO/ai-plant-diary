@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ガジュサマ育成帳</title>
+<meta name="description" content="ガジュマルの写真・水やり・植え替えと気温を記録し、次の手入れの時期をすすめる育成帳">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a14);--ink:light-dark(#17261d,#e8f0e6);--sub:light-dark(#53655a,#a3b5a8);--line:light-dark(#d5dfd4,#2c3d32);--leaf:#1d4a34;--clay:light-dark(#b5512a,#ee8f64);--soft:light-dark(#edf4e6,#18281f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:26px;margin-bottom:14px}p{margin:0}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.file{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.main{background:var(--clay);color:light-dark(#fff,#1c0d06);border-color:transparent;font-weight:700}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid #7fb35c;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--leaf);color:#f3f8ea}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.hero .nm{font-size:17px;color:#c5dcb4}.hero h1{font-size:clamp(32px,5vw,50px);margin:6px 0 12px}
+.hero ul{padding-left:1.2em;margin:14px 0 20px}.hero button{background:transparent;border-color:#8fb08b;color:#f3f8ea;margin:0 6px 8px 0}
+.hero button.main{background:#ffb48e;color:#35160a;border-color:transparent}
+.hero svg{width:100%;max-height:430px;display:block}
+.warn{background:#ffe2a8;color:#3a2600;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+@media(max-width:620px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:270px}}
+</style>
+<section class="hero band"><div class="in"><div>
+<p class="nm" id="nm">ガジュサマ</p><h1 id="verdict">記録を読み込んでいます</h1>
+<p id="cold" class="warn" hidden></p><p id="lead"></p><ul id="why"></ul>
+<div id="quick" hidden><button class="main" data-q="water">水をあげた</button><button data-q="dry">触ったら乾いていた</button><button data-q="moist">まだ湿っていた</button></div>
+</div>
+<svg viewBox="0 0 420 440" role="img" aria-label="鉢の断面。土の色で推定の湿り具合を示す">
+<ellipse cx="210" cy="418" rx="150" ry="13" fill="#143726"/>
+<g stroke="#9b7a55" fill="none" stroke-linecap="round"><path d="M206 205C200 165 168 150 150 112" stroke-width="22"/><path d="M212 200C218 160 250 146 274 104" stroke-width="20"/><path d="M210 190C212 150 208 110 212 74" stroke-width="17"/></g>
+<g id="lv"></g>
+<path d="M112 262H308L288 410H132Z" fill="#cf6f45"/><path d="M262 262H308L288 410H250Z" fill="#a9512d"/>
+<path d="M128 274H292L276 398H144Z" fill="#c9a77a"/>
+<clipPath id="soil"><path d="M128 274H292L276 398H144Z"/></clipPath><rect id="wet" x="120" y="398" width="180" height="0" fill="#5a3c26" clip-path="url(#soil)"/>
+<path d="M176 268C160 236 172 206 206 194C244 200 258 238 242 268C240 300 262 320 252 350C236 334 228 312 222 292C218 320 214 346 202 368C194 342 200 316 196 292C188 312 176 330 160 342C160 316 180 296 176 268Z" fill="#b99468"/>
+<path d="M214 197C244 204 256 238 242 268C240 300 262 320 252 350C236 334 228 312 224 292C230 254 230 226 214 197Z" fill="#94714c"/>
+<rect x="100" y="248" width="220" height="26" rx="6" fill="#de8358"/><rect x="262" y="248" width="58" height="26" rx="6" fill="#b85d36"/>
+<text id="wl" x="210" y="392" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" stroke="#3a2415" stroke-width="4" paint-order="stroke"></text>
+</svg></div></section>
+
+<style>.rep{background:var(--soft)}.rep .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 40px}.rep h3{font-size:24px;margin-bottom:6px;color:var(--clay)}.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:8px}.mon span{text-align:center;padding:10px 0;background:var(--line);border-radius:5px;font-size:14px}.mon .ok{background:#4f8a4a;color:#fff}.mon .now{outline:3px solid var(--clay)}@media(max-width:620px){.rep .in{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="rep band"><div class="in"><div><h2>植え替え</h2><h3 id="rv"></h3></div><div><p id="rw"></p><div class="mon" id="mon"></div><p style="font-size:14px;color:var(--sub);margin-top:6px">緑が適期(5〜7月)、枠が今月</p></div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}label b,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch label{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer}.ch label:has(:checked){background:var(--soft);border-color:#4f8a4a}.ch input{width:18px;height:18px;accent-color:#4f8a4a;margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.msg{color:var(--clay);font-weight:700}.hint{font-size:14px;color:var(--sub)}
+#chart{width:100%;height:230px;display:block}.fig{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:8px}.fig strong{font-size:28px;display:block;line-height:1.2}
+code,pre{font:14px/1.6 ui-monospace,Menlo,monospace}pre{background:var(--soft);padding:12px;border-radius:10px;overflow-x:auto}
+</style>
+<section class="band"><div class="in two"><div><h2 id="fh">今日の記録</h2>
+<form id="f">
+<div><label for="ph"><b>写真</b></label><input type="file" id="ph" accept="image/*" multiple><p class="hint">葉と土の表面が両方写る角度で。過去の写真は複数まとめて選べます(撮影日を読み取り、1枚ずつ記録)。</p></div>
+<label for="dt"><b>日付</b><input type="date" id="dt"></label>
+<fieldset><legend>したこと</legend><div class="ch"><label><input type="checkbox" id="a-water">水やり</label><label><input type="checkbox" id="a-repot">植え替え</label><label><input type="checkbox" id="a-fert">肥料</label><label><input type="checkbox" id="a-prune">剪定</label></div></fieldset>
+<label for="soil"><b>水やり前の土(指で2〜3cm)</b><select id="soil"><option value="">確かめていない</option><option value="dry">乾いている</option><option value="moist">少し湿っている</option><option value="wet">濡れている</option></select></label>
+<fieldset><legend>気づいたサイン</legend><div class="ch"><label><input type="checkbox" id="s-roots">鉢底から根</label><label><input type="checkbox" id="s-drain">水がしみ込みにくい</label><label><input type="checkbox" id="s-gloss">葉のツヤ・ハリがない</label><label><input type="checkbox" id="s-yellow">黄色い葉・落葉</label><label><input type="checkbox" id="s-rot">根元が黒い・カビ</label></div></fieldset>
+<div class="pair"><label for="tmp"><b>室温 ℃</b><input id="tmp" inputmode="decimal"></label><label for="hgt"><b>高さ cm</b><input id="hgt" inputmode="decimal"></label></div>
+<label for="nt"><b>メモ</b><textarea id="nt" rows="2"></textarea></label>
+<label class="ch" id="ailab"><span class="ch"><label><input type="checkbox" id="useai" checked>保存時にClaudeが写真を診断</label></span></label>
+<div><button class="main" id="save">保存する</button> <button type="button" id="cancel" hidden>編集をやめる</button></div><p class="msg" id="msg" role="status"></p>
+</form></div>
+<div><h2>気温と水やり</h2><div class="fig" id="fig"></div><svg id="chart" role="img" aria-label="直近30日の気温と水やり"></svg>
+<h3 style="font-size:19px;margin:22px 0 8px">WxBeacon2から取り込む</h3>
+<p id="bt-no" hidden>このブラウザはBluetoothを読めません。Mac、Windows、AndroidのChromeで開くか、記録の「室温」に手で入力してください。</p>
+<div id="bt"><p>本体にたまった履歴を読み、そのまま取り込みます。週1回ほどで足ります。</p>
+<label for="bt-days" style="display:block;margin:10px 0"><b>さかのぼる日数</b><input type="number" id="bt-days" min="1" max="85" value="14"></label>
+<label class="ch" style="margin-bottom:10px"><span class="ch"><label><input type="checkbox" id="bt-all">一覧に出ないので、周りの機器をすべて表示</label></span></label>
+<button type="button" class="main" id="bt-go">WxBeacon2につなぐ</button> <button type="button" id="bt-stop" hidden>ここで止める</button></div>
+<details style="margin-top:14px"><summary>CSVから取り込む</summary><label for="csvt" style="margin-top:10px"><b>貼り付け</b><textarea id="csvt" rows="2"></textarea></label>
+<p style="margin-top:10px"><label for="csv"><b>またはCSVファイル</b></label><input type="file" id="csv" accept=".csv,text/csv"></p></details><p class="msg" id="cmsg" role="status"></p>
+<h3 style="font-size:19px;margin:26px 0 8px">鉢の情報</h3>
+<form id="pf"><label for="p-name"><b>名前</b><input id="p-name"></label><div class="pair"><label for="p-buy"><b>購入日</b><input type="date" id="p-buy"></label><label for="p-rep"><b>前回の植え替え</b><input type="date" id="p-rep"></label></div><div class="pair"><label for="p-pot"><b>鉢の直径 cm</b><input id="p-pot" inputmode="decimal"></label></div><p class="hint">植え替えの日が分からなければ、空欄のままで大丈夫です。</p><div><button>鉢の情報を保存</button></div></form>
+<h3 style="font-size:19px;margin:26px 0 8px">バックアップ</h3><p>記録と写真は、このブラウザの中だけにあります。消えたときや端末を替えるときのため、ときどき保存してください。</p>
+<p style="margin:10px 0"><button type="button" id="b-save">バックアップを保存</button></p><label for="b-load"><b>バックアップを読み込む</b><input type="file" id="b-load" accept=".json,application/json"></label><p class="msg" id="bmsg" role="status"></p>
+</div></div></section>
+
+<style>
+.film{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.film button{flex:0 0 180px;scroll-snap-align:start;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--bg);text-align:left}.film img{width:180px;height:220px;object-fit:cover;display:block}.film span{display:block;padding:6px 10px}
+.log{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}.log .ai{color:var(--sub)}.log button{padding:4px 12px}.act{display:flex;flex-wrap:wrap;gap:6px;align-content:start}
+@media(max-width:620px){.log{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;border-radius:14px;padding:16px;max-width:min(92vw,760px);background:var(--bg);color:var(--ink)}dialog img{max-width:100%;max-height:70vh;display:block;margin:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17261d;color:#fff;padding:10px 18px;border-radius:24px;display:flex;gap:14px;align-items:center;z-index:5}#toast button{background:transparent;color:#ffb48e;border:0}
+</style>
+<section class="band" style="background:var(--soft)"><div class="in"><h2>育ちの写真</h2><p id="nofilm">写真を保存すると、撮影日順にここへ並びます。</p><div class="film" id="film"></div></div></section>
+<section class="band"><div class="in"><h2>履歴</h2><div id="logs"></div>
+<details style="margin-top:30px"><summary><b>おすすめの決め方</b></summary><div style="max-width:70ch"><p>水やりは「気温が高く乾燥しているほど早く乾く」という目安から土の乾きを推定し、あなたの過去の間隔で補正します。初期値の日数はこのページ独自の目安で、記録が増えるほど実際の間隔に寄ります。写真や推定だけで「水やり」とは出さず、指で乾きを確かめた記録があるときに出します。直近7日の平均が15℃未満なら、乾いてから2日待ちます。</p><p style="margin-top:8px">植え替えは、前回から2年以上たったか、根詰まりのサインがあるときに、5〜7月へ案内します。気温の記録がない日は月ごとの仮の室温で計算します。</p></div></details></div></section>
+<dialog id="dlg"><img id="dimg" alt=""><p id="dtx" style="margin:10px 0"></p><button id="dx">閉じる</button></dialog>
+<div id="toast" hidden><span>削除しました</span><button id="undo">元に戻す</button></div>
+
+<script src="store.js"></script><script src="wxbeacon.js"></script>
+<script id="core">
+const DAY=864e5,pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},
+ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)},diff=(a,b)=>Math.round((pd(b)-pd(a))/DAY),
+jp=s=>{const d=pd(s);return (d.getMonth()+1)+'月'+d.getDate()+'日'},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),
+ROOM=[14,14,16,19,22,25,28,29,26,22,18,15],PT=[[5,24],[10,18],[15,12],[20,8],[25,5],[30,3.5]];
+function span(t){if(t<=5)return 24;if(t>=30)return 3.5;for(let i=1;i<PT.length;i++)if(t<=PT[i][0]){const[a,b]=PT[i-1],[c,d]=PT[i];return b+(d-b)*(t-a)/(c-a)}}
+function week(temps,day){const r=[];for(let i=0;i<7;i++){const t=temps[add(day,-i)];if(t)r.push(t)}if(!r.length)return null;const rh=r.filter(x=>x.rh!=null);return{avg:r.reduce((s,x)=>s+x.avg,0)/r.length,min:Math.min(...r.map(x=>x.min)),rh:rh.length?rh.reduce((s,x)=>s+x.rh,0)/rh.length:null}}
+function rate(temps,day){const t=temps[day]||week(temps,day)||{avg:ROOM[pd(day).getMonth()],rh:null};return(t.rh==null?1:clamp(1+(55-t.rh)/100,.7,1.35))/span(t.avg)}
+function acc(temps,a,b){let s=0;for(let d=add(a,1),n=0;d<=b&&n<400;d=add(d,1),n++)s+=rate(temps,d);return s}
+const ord=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0);
+function learn(logs,temps){const w=logs.filter(l=>l.water),v=[];for(let i=1;i<w.length;i++){const a=w[i-1],b=w[i],dry=logs.find(l=>l.soil==='dry'&&ord(l,a)>0&&ord(l,b)<=0);if(!dry&&(b.soil==='wet'||b.soil==='moist'))continue;const x=acc(temps,a.date,(dry||b).date);if(x>.1&&x<4)v.push(x)}const r=v.slice(-6);return{n:r.length,k:clamp((2+r.reduce((s,x)=>s+x,0))/(2+r.length),.5,2)}}
+function water(all,temps,today){const logs=all.filter(l=>l.date<=today).sort(ord),wk=week(temps,today),T=wk?wk.avg:ROOM[pd(today).getMonth()],cold=T<15,w=logs.filter(l=>l.water).pop(),L=learn(logs,temps),o={T,real:!!wk,n:L.n,cold,last:w&&w.date,why:[]};
+ const since=logs.filter(l=>l!==w&&(!w||ord(l,w)>0)),s=since.filter(l=>l.soil).pop(),p=since.filter(l=>l.ai&&['dry','moist','wet'].includes(l.ai.soil)).pop();
+ if(w){o.p=acc(temps,w.date,today)/L.k;const r=rate(temps,today)/L.k;o.due=o.p>=1?today:add(today,Math.max(1,Math.ceil((1-o.p)/r-1e-9)))}
+ if(s&&s.soil==='dry'){const from=add(s.date,cold?2:0);o.p=Math.max(o.p||0,1);o.due=from>today?from:today;o.st=from>today?'hold':'water';o.why.push(jp(s.date)+'に土の乾きを確認');if(cold)o.why.push('冷える時期なので、乾いてから2日あける')}
+ else if(s&&diff(s.date,today)<2){o.st='wait';const n=add(s.date,cold?4:2);if(!o.due||o.due<n)o.due=n;o.why.push(jp(s.date)+'の時点で土が湿っていた');if(o.p>1.5){o.rot=true}if(o.p!=null)o.p=Math.min(o.p,.8)}
+ else if(!w)o.st='none';
+ else if(p&&p.ai.soil==='dry'){o.st='check';o.due=today;o.why.push(jp(p.date)+'の写真では土の表面が乾いて見える')}
+ else o.st=o.p>=1?'check':'wait';
+ if(w)o.why.push('前回の水やりから'+diff(w.date,today)+'日');
+ o.why.push(wk?'直近7日の平均気温 '+T.toFixed(1)+'℃':'気温の記録がないため仮の室温 '+T+'℃で計算');
+ if(L.n)o.why.push('過去'+L.n+'回の間隔で補正済み');
+ const m=[temps[today],temps[add(today,-1)]].filter(Boolean).map(x=>x.min);if(m.length&&Math.min(...m)<10)o.low=Math.min(...m);return o}
+function win(d){const m=pd(d).getMonth()+1,y=pd(d).getFullYear();return m>=5&&m<=7?d:(m<5?y:y+1)+'-05-01'}
+function repot(all,temps,plant,today){const logs=all.filter(l=>l.date<=today).sort(ord),r=logs.filter(l=>l.repot).pop();let base=plant.lastRepot||'';if(r&&r.date>base)base=r.date;
+ const after=logs.filter(l=>l.date>base),sg=k=>after.some(l=>(l.signs||[]).includes(k)),y=base?diff(base,today)/365.25:null,why=[];let sc=0;
+ if(y!=null){why.push('前回から'+(y<1?Math.floor(y*12)+'か月':y.toFixed(1)+'年'));if(y>=2)sc+=2}
+ if(sg('roots')){sc+=2;why.push('鉢底から根が出ている')}else if(after.some(l=>l.ai&&l.ai.roots===true)){sc+=1;why.push('写真に鉢底の根らしきものがある')}
+ if(sg('drain')){sc+=1;why.push('水がしみ込みにくい')}if(sg('gloss')){sc+=1;why.push('葉のツヤ・ハリがない')}
+ const rot=sg('rot'),wk=week(temps,today),nx=win(today);if(rot)why.push('根元が黒い、またはカビがある');
+ if(rot)return{st:'rot',why};if(sc>=2){if(nx!==today)return{st:'later',date:nx,why};return{st:wk&&wk.avg<18?'warm':'now',why}}
+ if(!base&&plant.bought){const b=diff(plant.bought,today);why.push('購入から'+b+'日');return b<548?{st:'first',date:nx,why}:{st:nx===today?'now':'later',date:nx,why}}if(!base)return{st:'unknown',why};let d=add(base,731);if(d<today)d=today;return{st:'ok',date:win(d),why}}
+function parseCSV(t){const R=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean).map(l=>l.split(',').map(c=>c.trim().replace(/^"|"$/g,''))),h=R.shift()||[],f=re=>h.findIndex(c=>re.test(c)),a=f(/time|date|日時|時刻/i),b=f(/temp|気温|温度/i),c=f(/^rh$|humid|湿度/i);if(a<0||b<0)throw Error('日時と温度の列が見つかりません');const D={};
+ for(const r of R){const m=/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/.exec(r[a]||''),t=parseFloat(r[b]);if(!m||!(t>-30&&t<60))continue;const k=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'),x=D[k]||(D[k]={n:0,s:0,min:99,max:-99,hn:0,hs:0});x.n++;x.s+=t;x.min=Math.min(x.min,t);x.max=Math.max(x.max,t);const q=c<0?NaN:parseFloat(r[c]);if(q>=0&&q<=100){x.hn++;x.hs+=q}}
+ const o={},r1=x=>Math.round(x*10)/10;for(const k in D){const x=D[k];o[k]={n:x.n,avg:r1(x.s/x.n),min:r1(x.min),max:r1(x.max),rh:x.hn?r1(x.hs/x.hn):null}}return o}
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),today=()=>ds(new Date());
+let db,assets,sample,logs=[],temps={},months={},plant={},edit=null,dirty=false,ready=0,gone;
+const SOIL={dry:'土は乾いていた',moist:'土は少し湿っていた',wet:'土は濡れていた'},SG={roots:'鉢底から根',drain:'水がしみ込みにくい',gloss:'葉のツヤ・ハリがない',yellow:'黄色い葉・落葉',rot:'根元が黒い・カビ'},ACT={water:'水やり',repot:'植え替え',fert:'肥料',prune:'剪定'};
+$('lv').innerHTML=[[118,104],[158,78],[96,142],[146,122],[184,102],[212,52],[178,48],[246,56],[222,96],[262,92],[302,82],[288,124],[326,120],[248,128],[190,136],[122,166],[306,158]].map(([x,y],i)=>`<g transform="translate(${x} ${y})">`+[-70,-10,55,120].map((a,j)=>`<path transform="rotate(${a+i*23})" d="M0 0C10-17 32-17 46 0C32 13 10 13 0 0Z" fill="${['#78b354','#93c868','#5c9a48','#a9d67c'][(i+j)%4]}"/>`).join('')+'</g>').join('');
+function draw(){const t=today(),w=water(logs,temps,t),r=repot(logs,temps,plant,t);
+ $('nm').textContent=plant.name||'ガジュサマ';$('quick').hidden=!db;
+ $('verdict').textContent={none:'土を触って確かめる日',water:'今日、水をあげましょう',hold:jp(w.due||t)+'に水やり',check:'土を触って確かめる日',wait:'水やりはまだ。次は'+jp(w.due||t)+'ごろ'}[w.st];
+ $('lead').textContent=w.rot?'乾くはずの時期を過ぎても湿っています。根腐れの心配があるので、水を控えて風通しと根元の色を確かめてください。':{none:'最後の水やりが分からなくても大丈夫です。指を2〜3cm入れて、結果を下のボタンで記録してください。',water:'鉢底から流れるまでたっぷり。受け皿の水は捨てます。',hold:'乾いていますが、気温が低いので少し待ちます。',check:'指を2〜3cm入れて、結果を下のボタンで記録してください。',wait:'この日に土を触って、乾いていたらあげます。'}[w.st];
+ $('why').innerHTML=w.why.map(x=>'<li>'+esc(x)+'</li>').join('');$('cold').hidden=w.low==null;if(w.low!=null)$('cold').textContent='最低気温が'+w.low+'℃まで下がりました。10℃を下回ると葉が傷みやすいので、夜は窓から離してください。';
+ const m=w.p==null?0:clamp(1-w.p,0,1),h=124*m;$('wet').setAttribute('y',398-h);$('wet').setAttribute('height',h);$('wl').textContent=w.p==null?'':'推定の湿り '+Math.round(m*100)+'%';
+ $('rv').textContent={rot:'時期を待たず根を確認',later:jp(r.date||t)+'以降がおすすめ',now:'今が植え替えどき',warm:'もう少し暖かくなったら',unknown:'購入日を入れてください',first:r.date===t?'今、根の状態を確認':pd(r.date||t).getFullYear()+'年5月に根の状態を確認',ok:pd(r.date||t).getFullYear()+'年'+(pd(r.date||t).getMonth()+1)+'月ごろまで不要'}[r.st];
+ $('rw').textContent=(r.why.length?r.why.join('、')+'。':'')+{rot:'鉢から抜いて根の状態を見て、傷みが広いようなら園芸店に写真を見せて相談してください。',later:'寒い時期の植え替えは負担が大きいので、適期まで待ちます。',now:'ひと回り大きい鉢へ。',warm:'平均18℃を超えるまで待ちます。',unknown:'鉢底から根が出ていないかも見てください。',first:'お店でいつ植えられたか分からないので、最初の適期に一度、鉢底と根の詰まり具合を見ます。詰まっていればひと回り大きい鉢へ。',ok:'鉢底の根や水のしみ込みに変化があれば記録してください。'}[r.st];
+ $('mon').innerHTML=[...Array(12)].map((_,i)=>`<span class="${i>3&&i<7?'ok':''} ${i===pd(t).getMonth()?'now':''}">${i+1}</span>`).join('');
+ const L=[...logs].sort(ord).reverse(),P=L.filter(l=>l.photo).reverse();$('nofilm').hidden=P.length>0;
+ $('film').innerHTML=P.map(l=>`<button data-v="${esc(l.id)}"><img loading="lazy" src="${esc(photoURL(l.photo))}" alt="${esc(l.date)}の写真"><span>${esc(l.date.replace(/-/g,'/'))}${l.height?' ・ '+esc(l.height)+'cm':''}</span></button>`).join('');
+ $('logs').innerHTML=L.map(l=>{const a=Object.keys(ACT).filter(k=>l[k]).map(k=>ACT[k]);if(l.soil)a.push(SOIL[l.soil]);(l.signs||[]).forEach(s=>a.push(SG[s]));if(l.height)a.push('高さ'+l.height+'cm');if(!a.length)a.push(l.photo?'写真':'メモ');return`<div class="log"><b>${esc(l.date.replace(/-/g,'/'))}</b><div>${esc(a.join('、'))}${l.note?'<br>'+esc(l.note):''}${l.ai?`<p class="ai">写真の診断: ${esc(l.ai.summary)}</p>`:''}</div><div class="act">${l.photo&&sample?`<button data-ai="${esc(l.id)}">${l.ai?'再診断':'診断'}</button>`:''}<button data-e="${esc(l.id)}">編集</button><button data-d="${esc(l.id)}">削除</button></div></div>`}).join('')||'<p>まだ記録がありません。最後に水をあげた日から始めてください。</p>';
+ chart()}
+function chart(){const t=today(),W=$('chart').clientWidth||320,H=230,N=30,a=[...Array(N)].map((_,i)=>add(t,i-N+1)),v=a.map(d=>temps[d]),q=v.filter(Boolean);
+ const l=q.length&&v.filter(Boolean).pop();$('fig').innerHTML=l?`<div><strong>${l.avg}℃</strong>${jp(a[v.lastIndexOf(l)])}の平均</div><div><strong>${Math.min(...q.map(x=>x.min))}℃</strong>30日の最低</div>${l.rh!=null?`<div><strong>${l.rh}%</strong>湿度</div>`:''}`:'<p>気温の記録はまだありません。</p>';
+ const lo=Math.min(5,...q.map(x=>x.min)),hi=Math.max(25,...q.map(x=>x.max)),X=i=>34+i*(W-46)/(N-1),Y=c=>14+(hi-c)*(H-62)/(hi-lo);let s='';
+ for(const c of[10,20,30])if(c<=hi)s+=`<line x1="34" x2="${W-8}" y1="${Y(c)}" y2="${Y(c)}" stroke="var(--line)"/><text x="0" y="${Y(c)+5}" font-size="13" fill="var(--sub)">${c}℃</text>`;
+ v.forEach((x,i)=>{if(x)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x.max)-2}" y2="${Y(x.min)+2}" stroke="${x.min<10?'var(--clay)':'#7fb35c'}" stroke-width="6" stroke-linecap="round"/>`});
+ logs.filter(x=>x.water).forEach(x=>{const i=a.indexOf(x.date);if(i>=0)s+=`<path d="M${X(i)} ${H-40}c5 7 6 9 6 12a6 6 0 0 1-12 0c0-3 1-5 6-12Z" fill="#3b8fc4"/>`});
+ s+=[0,10,20,29].map(i=>`<text x="${X(i)}" y="${H-4}" font-size="13" fill="var(--sub)" text-anchor="${i===29?'end':i?'middle':'start'}">${pd(a[i]).getMonth()+1}/${pd(a[i]).getDate()}</text>`).join('');$('chart').innerHTML=s}
+const ro=new ResizeObserver(()=>ready&&chart());ro.observe($('chart'));
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),clean=l=>{const o={...l};delete o.id;return JSON.parse(JSON.stringify(o))},put=l=>db.doc('logs/'+l.id).set(clean(l));
+const say=(s,e='msg')=>$(e).textContent=s;
+async function shrink(src){const u=typeof src==='string'?src:URL.createObjectURL(src),im=new Image;im.src=u;try{await im.decode()}catch{throw Error('この写真は読み込めませんでした。JPEGかPNGでお試しください。')}const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(typeof src!=='string')URL.revokeObjectURL(u);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('写真を変換できませんでした')),'image/jpeg',.85))}
+async function shot(f){try{const s=new TextDecoder('latin1').decode(await f.slice(0,131072).arrayBuffer()),m=/(20\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3]}catch{}const d=ds(new Date(f.lastModified||Date.now()));return d>today()?today():d}
+async function diagnose(l,blob){const prev=[...logs].sort(ord).filter(x=>x.photo&&x.id!==l.id&&ord(x,l)<0).pop(),im=[blob||await shrink(photoURL(l.photo))];if(prev)try{im.push(await shrink(photoURL(prev.photo)))}catch{}
+ if(!(await sample.limits()).images)throw Error('この環境では写真診断を使えません');
+ const r=await sample.json(`あなたは観葉植物の観察係です。1枚目は${l.date}のガジュマル。${im[1]?'2枚目は'+prev.date+'の同じ株で、変化の比較用。':''}写真に見えることだけを答え、見えないものはunclearにする。病名は断定しない。JSONのみ: {"soil":"dry|moist|wet|unclear"(土の表面),"roots":true|false|null(鉢底や土の表面からあふれる細根。太い気根や塊根は正常なのでfalse),"vigor":1から5|null,"summary":"葉の色とハリ、土、前回からの変化を日本語80字以内"}`,{images:im});
+ l.ai={soil:['dry','moist','wet'].includes(r?.soil)?r.soil:'unclear',roots:r?.roots===true,vigor:+r?.vigor||null,summary:String(r?.summary||'判定できませんでした').slice(0,200)};await put(l)}
+const aerr=e=>'写真の診断はできませんでした'+(e?.code==='not_granted'?'(許可されていません)':e?.code==='rate_limited'?'(時間をおいて「診断」を押してください)':'。履歴の「診断」からやり直せます')+'。';
+function reset(){$('f').reset();edit=null;dirty=false;$('dt').value=today();$('fh').textContent='今日の記録';$('cancel').hidden=true}
+async function saveTemp(D){const g={};for(const d in D)(g[d.slice(0,7)]??={})[d]=D[d];for(const m in g){const snap=await db.doc('temps/'+m).get(),cur={...(snap.exists?snap.data().days:{})};for(const d in g[m])if(!cur[d]||g[m][d].n>=cur[d].n)cur[d]=g[m][d];await db.doc('temps/'+m).set({days:cur})}}
+$('dt').value=today();$('dt').oninput=()=>dirty=true;$('cancel').onclick=reset;
+$('ph').onchange=async()=>{const f=$('ph').files;if(f.length===1&&!dirty&&!edit){const d=await shot(f[0]);$('dt').value=d;dirty=true;if(d!==today())say('撮影日の'+jp(d)+'にしました。違うときは日付を直してください。')}};
+$('f').onsubmit=async e=>{e.preventDefault();if(!db)return say('このブラウザでは保存できません。プライベートブラウズを解除して開いてください。');const F=[...$('ph').files];$('save').disabled=true;try{
+ if(F.length&&!assets)throw Error('この画面では写真を保存できません。');
+ if(F.length>1){for(let i=0;i<F.length;i++){say(`写真を保存中 ${i+1}/${F.length}`);const u=await assets.upload(await shrink(F[i]));await put({id:id(),date:await shot(F[i]),at:Date.now()+i,photo:u.id})}reset();say(F.length+'枚を撮影日ごとに保存しました。この画面のほかの入力は保存していません。');return}
+ const l=edit?{...edit}:{id:id(),at:Date.now()};l.date=dirty||edit?$('dt').value||today():today();if(l.date>today())throw Error('未来の日付は保存できません。');
+ for(const k in ACT)l[k]=$('a-'+k).checked;l.soil=$('soil').value;l.signs=Object.keys(SG).filter(k=>$('s-'+k).checked);l.note=$('nt').value.trim();l.height=parseFloat($('hgt').value)||null;
+ const tv=$('tmp').value.trim(),T=parseFloat(tv);if(tv&&!(T>-30&&T<60))throw Error('室温は数字で入れてください。');
+ let b;if(F[0]){say('写真を保存中');b=await shrink(F[0]);l.photo=(await assets.upload(b)).id;delete l.ai}
+ if(!F[0]&&!l.photo&&!l.soil&&!l.note&&!l.height&&!l.signs.length&&!Object.keys(ACT).some(k=>l[k])&&!tv)throw Error('記録する内容を1つ以上入れてください。');
+ await put(l);if(tv)await saveTemp({[l.date]:{n:1,avg:T,min:T,max:T,rh:null}});const ai=b&&sample&&$('useai').checked;reset();say('保存しました。');if(ai){say('保存しました。写真を診断しています');try{await diagnose(l,b);say('保存と診断が終わりました。')}catch(x){say('保存しました。'+aerr(x))}}
+ }catch(x){say(x.message||'保存できませんでした。もう一度お試しください。')}finally{$('save').disabled=false}};
+$('quick').onclick=async e=>{const q=e.target.dataset.q;if(!q)return;e.target.disabled=true;try{await put({id:id(),date:today(),at:Date.now(),water:q==='water',soil:q==='water'?'':q});say('保存しました。')}catch{say('保存できませんでした。')}e.target.disabled=false};
+const take=async tx=>{if(!db)return say('この画面では保存できません。','cmsg');try{const D=parseCSV(await tx()),k=Object.keys(D).sort();if(!k.length)throw Error('読み取れる気温がありませんでした。');say('取り込み中','cmsg');await saveTemp(D);say(`${jp(k[0])}〜${jp(k.at(-1))}の${k.length}日分を取り込みました。`,'cmsg')}catch(x){say(x.message||'取り込めませんでした。','cmsg')}$('csv').value=$('csvt').value=''};$('csv').onchange=()=>{const f=$('csv').files[0];if(f)take(()=>f.text())};$('csvt').oninput=()=>{const v=$('csvt').value;if(v.trim())take(()=>v)};
+if(!navigator.bluetooth){$('bt').hidden=true;$('bt-no').hidden=false}
+$('bt-stop').onclick=()=>wxbeacon.stop();
+$('bt-go').onclick=async()=>{$('bt-go').disabled=true;$('bt-stop').hidden=false;say('一覧からWxBeacon2を選んでください','cmsg');
+ const r=await wxbeacon.read({days:+$('bt-days').value||14,all:$('bt-all').checked,onProgress:m=>say(m,'cmsg')});if(r.csv)await take(()=>r.csv);if(r.message)say((r.csv?$('cmsg').textContent+' ':'')+r.message,'cmsg');$('bt-go').disabled=false;$('bt-stop').hidden=true};
+$('b-save').onclick=async()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await backup.create()],{type:'application/json'}));a.download='gajusama-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);say('バックアップを書き出しました。写真も入っているので、公開の場所には置かないでください。','bmsg')}catch{say('バックアップを作れませんでした。','bmsg')}};
+$('b-load').onchange=async()=>{const f=$('b-load').files[0];if(!f)return;try{say('読み込み中','bmsg');const n=await backup.restore(await f.text());say(n+'件の記録と、気温・鉢の情報を読み込みました。','bmsg')}catch(x){say(x.message||'読み込めませんでした。','bmsg')}$('b-load').value=''};
+$('pf').onsubmit=async e=>{e.preventDefault();if(!db)return;const b=e.target.querySelector('button');try{await db.doc('plant/main').set({name:$('p-name').value.trim(),bought:$('p-buy').value,lastRepot:$('p-rep').value,pot:parseFloat($('p-pot').value)||null});b.textContent='保存しました';setTimeout(()=>b.textContent='鉢の情報を保存',2000)}catch{b.textContent='保存できませんでした'}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-v],[data-e],[data-d],[data-ai]');if(!b)return;const D=b.dataset,l=logs.find(x=>x.id===(D.v||D.e||D.d||D.ai));if(!l)return;
+ if(D.v){$('dimg').src=photoURL(l.photo);$('dtx').textContent=l.date.replace(/-/g,'/')+(l.ai?' '+l.ai.summary:'');$('dlg').showModal()}
+ if(D.e){reset();edit=l;dirty=true;$('dt').value=l.date;for(const k in ACT)$('a-'+k).checked=!!l[k];for(const k in SG)$('s-'+k).checked=(l.signs||[]).includes(k);$('soil').value=l.soil||'';$('nt').value=l.note||'';$('hgt').value=l.height||'';$('fh').textContent=jp(l.date)+'の記録を編集';$('cancel').hidden=false;$('fh').scrollIntoView()}
+ if(D.d){try{await db.doc('logs/'+l.id).delete();gone=l;$('toast').hidden=false;clearTimeout(gone.t);setTimeout(()=>{if(gone===l)$('toast').hidden=true},8000)}catch{say('削除できませんでした。')}}
+ if(D.ai){b.disabled=true;b.textContent='診断中';try{await diagnose({...l})}catch(x){say(aerr(x));b.textContent='できませんでした'}}});
+$('undo').onclick=async()=>{$('toast').hidden=true;try{await put(gone)}catch{say('元に戻せませんでした。')}};$('dx').onclick=()=>$('dlg').close();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!dirty&&!edit)$('dt').value=today();if(ready)draw()}});
+(async()=>{const bad=()=>{if(!ready){$('verdict').textContent='記録を読み込めませんでした';$('lead').textContent='プライベートブラウズを使っているときは、通常のウィンドウで開き直してください。'}},tm=setTimeout(bad,10000);
+ const U=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;U('assets')?.then(x=>assets=x);U('sample')?.then(x=>{sample=x;$('ailab').hidden=!x;if(ready)draw()});
+ db=await U('db');if(!db)return bad();const got=new Set,ok=k=>{got.add(k);if(got.size===3){ready=1;clearTimeout(tm);draw()}};
+ db.collection('logs').onSnapshot(s=>{logs=s.docs.map(d=>({...d.data(),id:d.id}));ok('l')},bad);
+ db.collection('temps').onSnapshot(s=>{temps=Object.assign({},...s.docs.map(d=>d.data().days||{}));ok('t')},bad);
+ db.doc('plant/main').onSnapshot(s=>{plant=s.exists?s.data():{};if(!$('pf').contains(document.activeElement)){$('p-name').value=plant.name||'';$('p-rep').value=plant.lastRepot||'';$('p-buy').value=plant.bought||'';$('p-pot').value=plant.pot||''}ok('p')},bad)})();
+}</script>
+</body></html>
