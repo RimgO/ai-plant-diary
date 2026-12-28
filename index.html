@@ -61,7 +61,7 @@ code,pre{font:14px/1.6 ui-monospace,Menlo,monospace}pre{background:var(--soft);p
 </style>
 <section class="band"><div class="in two"><div><h2 id="fh">今日の記録</h2>
 <form id="f">
-<div><label for="ph"><b>写真</b></label><input type="file" id="ph" accept="image/*" multiple><p class="hint">葉と土の表面が両方写る角度で。過去の写真は複数まとめて選べます(撮影日を読み取り、1枚ずつ記録)。</p></div>
+<div><label for="ph"><b>写真</b></label><input type="file" id="ph" accept="image/*,.heic,.heif" multiple><p class="hint">葉と土の表面が両方写る角度で。過去の写真は複数まとめて選べます(撮影日を読み取り、1枚ずつ記録)。iPhoneのHEICもそのまま使えます。</p></div>
 <label for="dt"><b>日付</b><input type="date" id="dt"></label>
 <fieldset><legend>したこと</legend><div class="ch"><label><input type="checkbox" id="a-water">水やり</label><label><input type="checkbox" id="a-repot">植え替え</label><label><input type="checkbox" id="a-fert">肥料</label><label><input type="checkbox" id="a-prune">剪定</label></div></fieldset>
 <label for="soil"><b>水やり前の土(指で2〜3cm)</b><select id="soil"><option value="">確かめていない</option><option value="dry">乾いている</option><option value="moist">少し湿っている</option><option value="wet">濡れている</option></select></label>
@@ -165,8 +165,11 @@ function chart(){const t=today(),W=$('chart').clientWidth||320,H=230,N=30,a=[...
 const ro=new ResizeObserver(()=>ready&&chart());ro.observe($('chart'));
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),clean=l=>{const o={...l};delete o.id;return JSON.parse(JSON.stringify(o))},put=l=>db.doc('logs/'+l.id).set(clean(l));
 const say=(s,e='msg')=>$(e).textContent=s;
-async function shrink(src){const u=typeof src==='string'?src:URL.createObjectURL(src),im=new Image;im.src=u;try{await im.decode()}catch{throw Error('この写真は読み込めませんでした。JPEGかPNGでお試しください。')}const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(typeof src!=='string')URL.revokeObjectURL(u);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('写真を変換できませんでした')),'image/jpeg',.85))}
-async function shot(f){try{const s=new TextDecoder('latin1').decode(await f.slice(0,131072).arrayBuffer()),m=/(20\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3]}catch{}const d=ds(new Date(f.lastModified||Date.now()));return d>today()?today():d}
+const isHeic=async f=>/^ftyp(hei|hev|mif1|msf1)/.test(new TextDecoder('latin1').decode(await f.slice(4,12).arrayBuffer()));
+// 表示できないブラウザのときだけ、変換ライブラリ(約3MB)を読み込む
+let heicLib;async function fromHeic(f){say('HEICを変換しています');heicLib??=import('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/csp/heic-to.js');let m;try{m=await heicLib}catch{heicLib=null;throw Error('HEICの変換に必要な部品を読み込めませんでした。通信を確かめて、もう一度お試しください。')}try{return await m.heicTo({blob:f,type:'image/jpeg',quality:.92})}catch{throw Error('このHEICは変換できませんでした。Macの「プレビュー」でJPEGに書き出してお試しください。')}}
+async function shrink(src,raw=true){const u=typeof src==='string'?src:URL.createObjectURL(src),im=new Image;im.src=u;try{await im.decode()}catch{if(typeof src!=='string'){URL.revokeObjectURL(u);if(raw&&await isHeic(src))return shrink(await fromHeic(src),false)}throw Error('この写真は読み込めませんでした。JPEGかPNGでお試しください。')}const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(typeof src!=='string')URL.revokeObjectURL(u);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('写真を変換できませんでした')),'image/jpeg',.85))}
+async function shot(f){try{const s=new TextDecoder('latin1').decode(await(await isHeic(f)?f:f.slice(0,131072)).arrayBuffer()),m=/(20\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3]}catch{}const d=ds(new Date(f.lastModified||Date.now()));return d>today()?today():d}
 async function diagnose(l,blob){const prev=[...logs].sort(ord).filter(x=>x.photo&&x.id!==l.id&&ord(x,l)<0).pop(),im=[blob||await shrink(photoURL(l.photo))];if(prev)try{im.push(await shrink(photoURL(prev.photo)))}catch{}
  if(!(await sample.limits()).images)throw Error('この環境では写真診断を使えません');
  const r=await sample.json(`あなたは観葉植物の観察係です。1枚目は${l.date}のガジュマル。${im[1]?'2枚目は'+prev.date+'の同じ株で、変化の比較用。':''}写真に見えることだけを答え、見えないものはunclearにする。病名は断定しない。JSONのみ: {"soil":"dry|moist|wet|unclear"(土の表面),"roots":true|false|null(鉢底や土の表面からあふれる細根。太い気根や塊根は正常なのでfalse),"vigor":1から5|null,"summary":"葉の色とハリ、土、前回からの変化を日本語80字以内"}`,{images:im});
